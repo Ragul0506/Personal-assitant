@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+supabase
+python-multipart
+PyMuPDF
+sentence-transformers
+google-generativeai
+chromadb
+sqlalchemy[asyncio]
+asyncpg
+python-dotenv
+pydantic-settings
+slowapi
+limits

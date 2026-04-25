@@ -1,0 +1,79 @@
+name: Deploy API → Cloud Run
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-api.yml"
+
+# Shared image path so every step references the same registry location
+env:
+  REGION: us-central1
+  SERVICE: devvault-api
+  IMAGE: us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/devvault-repo/devvault-api
+
+jobs:
+  build-and-deploy:
+    name: Build, Push & Deploy
+    runs-on: ubuntu-latest
+
+    # Minimal permissions – only read the repo checkout
+    permissions:
+      contents: read
+
+    steps:
+      # ── 1. Source ────────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. Docker Buildx (enables layer caching & multi-platform if needed) ─
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # ── 3. GCP auth via service-account JSON key ─────────────────────────────
+      #   Secret GCP_SA_KEY: base64-encoded JSON key downloaded from IAM console.
+      #   The action writes ADC (Application Default Credentials) so that
+      #   subsequent `gcloud` and `docker` calls are already authenticated.
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      # ── 4. Allow Docker to push to Artifact Registry ─────────────────────────
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      # ── 5. Build & push (two tags: commit SHA for traceability + latest) ─────
+      - name: Build and push image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          # GitHub Actions cache keeps build fast on subsequent pushes
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # ── 6. Deploy the new revision to Cloud Run ───────────────────────────────
+      #   • Env vars come from GitHub repository secrets (Settings → Secrets).
+      #   • We pin the image to the commit SHA so each deploy is reproducible.
+      #   • IAM (allUsers invoker) is managed by Terraform – no --allow-unauthenticated flag needed here.
+      - name: Deploy to Cloud Run
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE }}:${{ github.sha }}
+          env_vars: |-
+            SUPABASE_URL=${{ secrets.SUPABASE_URL }}
+            SUPABASE_KEY=${{ secrets.SUPABASE_KEY }}
+            GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+            ENVIRONMENT=production
+
+      # ── 7. Print the live URL ─────────────────────────────────────────────────
+      - name: Print deployed URL
+        run: echo "Live at ${{ steps.deploy.outputs.url }}"

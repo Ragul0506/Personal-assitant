@@ -1,0 +1,53 @@
+# Python bytecode & caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments (never bundle local venv into the image)
+.venv/
+venv/
+env/
+
+# Test artefacts
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+tests/
+test_*
+
+# Secrets – must never end up in the image layer
+.env
+.env.*
+!.env.example
+
+# Editor / OS junk
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Git history (not needed at build time)
+.git/
+.gitignore
+
+# CI/CD configs (not needed inside the container)
+.github/
+
+# Node / Next.js artifacts that live at the monorepo root
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Terraform state (never ship infra secrets into the app image)
+infra/
+*.tfstate
+*.tfvars

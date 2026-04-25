@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DevVault icon">
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" fill="#0f172a"/>
+  <!-- Subtle grid lines for a "vault / dev" feel -->
+  <line x1="0" y1="170" x2="512" y2="170" stroke="#1e293b" stroke-width="2"/>
+  <line x1="0" y1="341" x2="512" y2="341" stroke="#1e293b" stroke-width="2"/>
+  <line x1="170" y1="0" x2="170" y2="512" stroke="#1e293b" stroke-width="2"/>
+  <line x1="341" y1="0" x2="341" y2="512" stroke="#1e293b" stroke-width="2"/>
+  <!-- Primary accent glow -->
+  <circle cx="256" cy="256" r="148" fill="none" stroke="#34d399" stroke-width="12" opacity="0.25"/>
+  <!-- "DV" wordmark -->
+  <text
+    x="256"
+    y="308"
+    font-family="ui-monospace, 'Cascadia Code', Menlo, monospace"
+    font-size="196"
+    font-weight="800"
+    fill="#34d399"
+    text-anchor="middle"
+    letter-spacing="-8"
+  >DV</text>
+</svg>
